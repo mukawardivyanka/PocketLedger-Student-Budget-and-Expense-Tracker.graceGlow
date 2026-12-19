@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Pocket Money Archive</title>
+<meta name="claude:search" content="A single-page student pocket money expense tracker styled as a film archive. Four category tapes (Food, Travel, Study, Fun) sit on a curved 3D shelf with progress bars, a spent-vs-left summary, a timeline, and a ledger sheet to add and filter expenses.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Newsreader:ital,wght@0,400;1,400&family=Noto+Sans+JP:wght@500;800&display=block">
+<link rel="stylesheet" href="style.css"></head><body>
+<div class="grain"></div>
+
+<header class="top"><div class="l"><a class="lbl" href="#" id="home">Pocket Money</a><i></i><span class="lbl">Archive 2026</span></div>
+<div class="r"><button class="lbl" id="nOv">Overview</button><button class="lbl" id="nSummary">Monthly Summary</button><button class="lbl box" id="nAdd">+ Add expense</button><button class="lbl" id="nReset">Clear all</button><button class="burger" id="burger" aria-label="Open ledger"><i></i><i></i></button></div></header>
+<section class="sum" id="sum"><div><span class="lbl">Spent</span><b id="sSp"></b></div><div class="mid"><div class="trk"><i id="sFill"></i><u></u></div><span class="lbl" id="sInfo"></span><div class="bd"><button type="button" id="sBud" title="Click to edit your monthly budget"></button><input id="sBudIn" type="number" min="1" step="1" inputmode="numeric" aria-label="Monthly budget in rupees" hidden></div></div><div class="rt"><span class="lbl">Left</span><b id="sLeft"></b></div></section>
+<div class="floor"></div>
+<section class="shelf" id="shelf"><div class="stage" id="stage"></div></section>
+<button class="ring" id="ring" aria-label="Add expense">+</button>
+<div class="cap" id="cap"><div class="mk t" id="cT"></div><div class="mk s" id="cS"></div><div class="rule"></div><div class="mk y" id="cY"></div></div>
+<button class="arr" id="pv" aria-label="Previous category"><svg viewBox="0 0 24 12"><path d="M6 1L1 6l5 5M1 6h23"/></svg></button>
+<button class="arr" id="nx" aria-label="Next category"><svg viewBox="0 0 24 12"><path d="M18 1l5 5-5 5M23 6H0"/></svg></button>
+<div class="tl" id="tl"><div class="line"></div><div class="dot" id="dot"></div></div>
+<footer class="foot"><span class="lbl">No bank links · Your data stays on this page</span><span class="lbl" id="fday"></span></footer>
+<div class="toast" id="toast"><span></span></div>
+<div class="cur" id="cur"><div class="rg"></div><div class="dt"></div><div class="tx"><span>OPEN</span><span>開く</span></div></div>
+<div style="position:absolute;visibility:hidden;height:var(--H)" id="probe"></div>
+
+<section class="detail" id="detail" hidden aria-label="Ledger">
+<button class="lbl box close" id="close">Close</button><div class="br lbl"><span>Pocket Money</span><i></i><span>Archive</span></div>
+<div class="lc" id="lc">
+<div class="lbl sub" data-r>POCKET MONEY </div><h2 data-r>Ledger</h2><div class="meta" id="dMeta" data-r></div>
+<form id="form" data-r novalidate>
+<label class="fld"><span class="lbl">Amount (₹)</span><input id="fAmt" type="number" min="1" step="1" inputmode="numeric" placeholder="85"></label>
+<label class="fld"><span class="lbl">Note</span><input id="fNote" maxlength="30" placeholder="Samosa &amp; chai"></label>
+<label class="fld"><span class="lbl">Day</span><input id="fDay" type="number" min="1" max="31"></label>
+<label class="fld source-field">
+    <span class="lbl">Expense Source</span>
+    <select id="fSource">
+        <option value="pocket">Pocket Money</option>
+        <option value="extra">Extra Expense</option>
+    </select>
+</label>
+<div class="chips f" id="fCats"></div>
+<div class="err" id="err" role="alert"></div>
+<button class="go" type="submit" style="grid-column:1/4">Add expense</button></form>
+<form id="bform" data-r novalidate>
+<div class="fld t"><span class="lbl">Monthly pocket money / budget (₹)</span><input id="bTot" type="number" min="1" step="1" inputmode="numeric"></div>
+<label class="fld"><span class="lbl">Food</span><input id="b_food" type="number" min="1" step="1"></label>
+<label class="fld"><span class="lbl">Travel</span><input id="b_travel" type="number" min="1" step="1"></label>
+<label class="fld"><span class="lbl">Study</span><input id="b_study" type="number" min="1" step="1"></label>
+<label class="fld"><span class="lbl">Fun</span><input id="b_fun" type="number" min="1" step="1"></label>
+<div class="err" id="berr" role="alert"></div>
+<button class="go" type="submit">Update budget</button></form>
+<div class="chips" id="flt" data-r></div>
+<div class="cnt lbl" data-r><span id="cLbl"></span><span id="cSum"></span></div>
+<ul id="list" data-r></ul></div>
+<div class="rc"><div class="rp" id="rp"><div class="lbl" style="color:var(--cobalt)">BREAKDOWN </div><div class="br2" id="bars" style="display:grid;gap:26px"></div><p class="note" id="note"></p></div></div>
+</section>
+<section class="monthly-summary" id="monthlySummary" hidden>
+
+    <button class="lbl box summary-close" id="closeSummary">
+        ← Back to Archive
+    </button>
+
+    <div class="summary-heading">
+        <span class="lbl">POCKET MONEY / ARCHIVE 2026</span>
+        <h2>Monthly Summary</h2>
+        <p>Your money, divided into a clearer picture.</p>
+    </div>
+
+    <div class="summary-content">
+
+        <div class="chart-panel">
+
+            <div class="lbl">EXPENSE DISTRIBUTION</div>
+
+            <div class="pie-chart" id="expensePie">
+                <div class="pie-center">
+                    <span class="lbl">TOTAL</span>
+                    <strong id="pieTotal">₹0</strong>
+                    <span class="lbl">OVERVIEW</span>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="summary-details">
+
+            <div class="lbl">MONTHLY BREAKDOWN</div>
+
+            <div class="summary-item">
+                <span class="legend-dot pocket-dot"></span>
+                <div>
+                    <strong>Pocket Money Used</strong>
+                    <small>Expenses from your allowance</small>
+                </div>
+                <b id="pocketUsed">₹0</b>
+            </div>
+
+            <div class="summary-item">
+                <span class="legend-dot extra-dot"></span>
+                <div>
+                    <strong>Extra Expense</strong>
+                    <small>Expenses from outside your allowance</small>
+                </div>
+                <b id="extraUsed">₹0</b>
+            </div>
+
+            <div class="summary-item">
+                <span class="legend-dot remaining-dot"></span>
+                <div>
+                    <strong>Remaining Pocket Money</strong>
+                    <small>Allowance still available</small>
+                </div>
+                <b id="pocketRemaining">₹0</b>
+            </div>
+
+            <div class="summary-total">
+                <span class="lbl">MONTHLY ALLOWANCE</span>
+                <strong id="summaryBudget">₹0</strong>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<script src="script.js"></script></body></html>
